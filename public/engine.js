@@ -2,7 +2,7 @@
 /* قواعد اللعبة بس، من غير أي شاشة. بيشتغل في المتصفح (فردي) وعلى السيرفر (أونلاين).
    بيكلم اللاعبين عن طريق emit(key, event) ويستقبل منهم عن طريق input(key, action, value). */
 const Match = (() => {
-  const deps = typeof require === "function"
+  const deps = typeof module !== "undefined"
     ? { ...require("./map.js"), ...require("./questions.js") }
     : { MAP, CHOICE_QUESTIONS, NUMBER_QUESTIONS };
 

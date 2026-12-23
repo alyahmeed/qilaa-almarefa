@@ -1,7 +1,7 @@
 "use strict";
 /* node test.js — مباريات كاملة على المحرك، وبعدها غرفة حقيقية على السيرفر */
 const assert = require("node:assert"), { spawn } = require("node:child_process");
-const Match = require("./engine.js"), { CHOICE_QUESTIONS, NUMBER_QUESTIONS } = require("./questions.js");
+const Match = require("./public/engine.js"), { CHOICE_QUESTIONS, NUMBER_QUESTIONS } = require("./public/questions.js");
 const rand = n => Math.floor(Math.random() * n), sleep = ms => new Promise(r => setTimeout(r, ms));
 const rightOf = e => e.kind === "choice" ? e.options.indexOf(CHOICE_QUESTIONS.find(q => q[0] === e.text)[1]) : NUMBER_QUESTIONS.find(q => q[0] === e.text)[1];
 
@@ -37,13 +37,15 @@ async function engine(humans, skill) {
 }
 
 async function online() {
-  const base = "http://127.0.0.1:5199";
-  const server = spawn(process.execPath, ["server.js", "--local"], { cwd: __dirname, env: { ...process.env, PORT: "5199", PACE: "0.001" }, stdio: ["ignore", "ignore", "inherit"] });
+  const base = process.env.BASE ?? "http://127.0.0.1:5199"; // BASE لاختبار سيرفر شغال، زي wrangler dev
+  const server = process.env.BASE ? null : spawn(process.execPath, ["server.js", "--local"], { cwd: __dirname, env: { ...process.env, PORT: "5199", PACE: "0.001" }, stdio: ["ignore", "ignore", "inherit"] });
+  const stops = [];
   try {
     for (let i = 0; ; i++) { try { await fetch(base + "/api/ping"); break; } catch { assert(i < 50, "السيرفر ما اشتغلش"); await sleep(100); } }
     const post = async (path, data) => { const r = await fetch(base + "/api/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return { status: r.status, ...await r.json() }; };
     const listen = (me, on) => {
       const stop = new AbortController();
+      stops.push(stop);
       (async () => {
         const r = await fetch(`${base}/api/events?code=${me.code}&key=${me.key}`, { signal: stop.signal });
         let buffer = "";
@@ -53,6 +55,8 @@ async function online() {
           for (const p of parts) if (p.startsWith("data: ")) on(JSON.parse(p.slice(6)));
         }
       })().catch(() => {});
+      const beat = setInterval(() => post("act", { ...me, action: "here" }).catch(() => {}), 4000);
+      stop.signal.addEventListener("abort", () => clearInterval(beat));
       return () => stop.abort();
     };
     assert.equal((await fetch(base + "/server.js")).status, 404);
@@ -78,7 +82,8 @@ async function online() {
     await sleep(100);
     await post("act", { ...a, action: "start" });
     await until(() => count("b", "question"), "مفيش سؤال");
-    dropB(); await sleep(300); seen.b.length = 0; answering = true;
+    dropB();
+    await until(() => seen.a.findLast(e => e.t === "lobby")?.members[1].online === false, "السيرفر ما لاحظش الانقطاع"); seen.b.length = 0; answering = true;
     dropB = listen(b, player(b, "b"));
     await until(() => count("b", "question"), "السؤال ما رجعش بعد الانقطاع");
     const back = seen.b.find(e => e.t === "question");
@@ -87,9 +92,10 @@ async function online() {
     await post("act", { ...b, action: "leave" });
     await post("act", { ...a, action: "answer", value: 50 });
     await until(() => count("a", "over"), "المباراة وقفت بعد خروج لاعب");
-  } finally { server.kill(); }
+  } finally { stops.forEach(s => s.abort()); server?.kill(); }
 }
 
+// PACE=0.001 على السيرفر اللي في BASE، وإلا المباراة هتاخد وقتها الحقيقي
 // node test.js engine أو node test.js online لتشغيل جزء واحد
 const only = process.argv[2];
 const parts = {

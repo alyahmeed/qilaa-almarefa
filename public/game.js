@@ -363,8 +363,8 @@ $("quit").onclick = () => { if (confirm("تخرج من المباراة؟")) lea
 function showMute() { $("mute").textContent = muted ? "🔇" : "🔊"; $("mute").setAttribute("aria-pressed", !muted); }
 $("mute").onclick = () => { muted = !muted; store.set("muted", muted); showMute(); };
 
-// الاستضافة المجانية بتنام بعد 15 دقيقة من غير طلبات، فنصحّيها طول ما حد في غرفة
-setInterval(() => { if (session?.online) fetch("/api/ping").catch(() => {}); }, 5 * 60e3);
+// السيرفر بيعرف من دي إننا لسه موجودين
+setInterval(() => { if (session?.online) session.send("here"); }, 5000);
 
 /* ---------- البداية ---------- */
 showMute(); goHome();
