@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#23434d">
+<title>قلاع المعرفة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="home" class="screen home">
+  <svg class="emblem" viewBox="-60 -58 120 100" aria-hidden="true"><use href="#castle-art"/></svg>
+  <h1>قلاع المعرفة</h1>
+  <p class="tagline">جاوب، تقاسم العالم، واهدم قلاع خصومك</p>
+
+  <fieldset class="levels">
+    <legend>مستوى الخصوم</legend>
+    <label><input type="radio" name="level" value="easy"><span>سهل</span></label>
+    <label><input type="radio" name="level" value="mid" checked><span>متوسط</span></label>
+    <label><input type="radio" name="level" value="hard"><span>صعب</span></label>
+  </fieldset>
+
+  <input id="name" class="field" maxlength="14" placeholder="اسمك" aria-label="اسمك" autocomplete="nickname">
+  <button id="play" class="btn-gold">العب ضد الكمبيوتر</button>
+  <fieldset id="online" class="online" disabled>
+    <legend>العب مع أصحابك</legend>
+    <button id="create" class="btn-plain">اعمل غرفة</button>
+    <form id="join"><input id="code" class="field code" maxlength="5" placeholder="الكود" aria-label="كود الغرفة" autocomplete="off" autocapitalize="characters"><button class="btn-plain">ادخل</button></form>
+    <p id="online-off" hidden>الأونلاين محتاج تفتح اللعبة من السيرفر</p>
+  </fieldset>
+  <p id="notice" class="notice" role="status"></p>
+  <p id="stats" class="stats"></p>
+
+  <details class="rules">
+    <summary>طريقة اللعب</summary>
+    <ol>
+      <li><b>تقاسم العالم:</b> 4 أسئلة تخمين. الأقرب ياخد منطقتين، والتاني منطقة.</li>
+      <li><b>المعركة:</b> 4 جولات. هاجم منطقة جنبك أو على خط بحري منك. لو جاوبتوا صح انتو الاتنين، سؤال تخمين يحسمها. الجولة الأخيرة بترتيب النقاط.</li>
+      <li><b>القلعة:</b> 3 أبراج، وكل فوز يهدم برج. لو سقطت تاخد كل أراضي صاحبها ونقاطه.</li>
+      <li><b>النقاط:</b> قلعة 1000، منطقة 200، منطقة محتلة 400، دفاع ناجح 100.</li>
+      <li><b>الأدوات:</b> المطرقة تشيل إجابتين، الجمهور يصوّت، المقراب يقرّب الرقم، الببغاء يقول رقم وساعات يخرّف، الأجنحة تهاجم أي مكان، والحصن سور يحمي منطقة.</li>
+    </ol>
+  </details>
+</main>
+
+<main id="lobby" class="screen home" hidden>
+  <h2>غرفتك جاهزة</h2>
+  <p>ابعت الكود لأصحابك</p>
+  <strong id="room-code" class="room-code"></strong>
+  <button id="copy" class="btn-plain">ابعت الدعوة</button>
+  <ol id="members" class="ranks members"></ol>
+  <button id="room-start" class="btn-gold"></button>
+  <button id="room-leave" class="btn-plain">اخرج من الغرفة</button>
+</main>
+
+<main id="game" class="screen game" hidden>
+  <header class="top">
+    <div id="players" class="players"></div>
+    <button id="mute" class="icon-btn" aria-label="الصوت"></button>
+    <button id="quit" class="icon-btn" aria-label="خروج من المباراة">✕</button>
+  </header>
+  <div class="status">
+    <strong id="phase"></strong><p id="msg" aria-live="polite"></p>
+    <div id="pick-timer" class="timer" hidden><i></i></div>
+  </div>
+  <div class="map-wrap">
+    <svg id="map" viewBox="0 0 1000 490" role="group" aria-label="خريطة العالم"></svg>
+    <div id="sign" class="sign" hidden></div>
+  </div>
+  <footer class="bottom"><div id="track" class="track" aria-hidden="true"></div><div id="tools" class="tool-row"></div></footer>
+  <section id="sheet" class="sheet" aria-label="السؤال" hidden></section>
+</main>
+
+<p id="offline" class="offline" role="status" hidden>الاتصال اتقطع، بنرجّعك...</p>
+<div id="over" class="over" role="dialog" aria-modal="true" aria-labelledby="over-title" hidden></div>
+
+<!-- رسمة القلعة: كل برج عنصر لوحده عشان يتهدم لوحده -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="castle-art">
+      <path d="M-46 34V-6h8v-8h8v8h8v-8h8v8h28v-8h8v8h8v-8h8v8h8V34Z" fill="#c98f1d"/>
+      <path d="M-52 34V-24h6v-7h6v7h6v-7h6v7h6V34ZM22 34V-24h6v-7h6v7h6v-7h6v7h6V34Z" fill="#f2b632"/>
+      <path d="M-17 34V-36h6v-8h7v8h8v-8h7v8h6V34Z" fill="#ffd768"/>
+      <path d="M-8 34V20a8 8 0 0 1 16 0V34Z" fill="#4a2a12"/>
+      <path d="M0-44V-57l15 5-15 5" fill="#e0475b" stroke="#fff3cf" stroke-width="1.5"/>
+      <path d="M-37-8h5v11h-5zM32-8h5v11h-5zM-3-20h6v12h-6z" fill="#4a2a12"/>
+    </g>
+  </defs>
+</svg>
+
+<script src="questions.js"></script>
+<script src="map.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

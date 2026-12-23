@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: qilaa-almarefa
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: "true" # مفيش مكتبات تتثبت
+    startCommand: node server.js
+    healthCheckPath: /api/ping
